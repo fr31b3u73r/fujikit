@@ -210,7 +210,9 @@ Every fact in the spec is tagged with its exact evidence level (`VERIFIED-HW`, `
 | **X-H2, X-H2S, X-S20, X-T50, X-M5, X-T30 III, GFX100 II, GFX100S II, GFX100RF** | Any | Supported | Ready to qualify (`fuji qualify-usb`) | Untested | Blocked |
 | **X100V** | `3.01` | Verified | **Verified** by its owner with `fuji qualify-usb --full` (write, readback, exact restore, restart) | Untested | Blocked |
 | **X100V** | Other firmware | Supported | Ready to qualify (`fuji qualify-usb`) | Untested | Blocked |
-| **Older bodies (X-E4, X-T4, X100F, …)** | Any | Read-only probe | Blocked | Untested | Blocked |
+| **X-T4** | `2.12` | Verified | **Verified** by its owner with `fuji qualify-usb --full` (write, readback, exact restore, restart). No Smooth Skin, Reala Ace or Nostalgic Neg on this body | Untested | Blocked |
+| **X-T4** | Other firmware | Supported | Ready to qualify (`fuji qualify-usb`) | Untested | Blocked |
+| **Older bodies (X-E4, X100F, …)** | Any | Read-only probe | Blocked | Untested | Blocked |
 
 ### Own an X100VI on firmware 1.30 or 1.32, an X-T5, or another body in the "Ready to qualify" rows?
 
@@ -223,7 +225,7 @@ fuji qualify-usb --qualify-unverified-firmware --out my-camera-record.json
 fuji qualify-usb --qualify-unverified-firmware --full --out my-camera-record.json
 ```
 
-### Own an older body (X-E4, X-T4, X100F, …)?
+### Own an older body (X-E4, X100F, …)?
 
 Slot writes are blocked on these bodies today, and `fuji qualify-usb` refuses before reading or writing anything. The first step is a read-only report:
 

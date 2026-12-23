@@ -209,7 +209,8 @@ enum CLI {
 
     /// Connect, run `body`, always close the session. `quiet` sends the progress lines to stderr (stdout stays data).
     /// `transport` replaces USB (the `--rehearse` fakes).
-    static func withCamera<T: Sendable>(_ o: Options, quiet: Bool = false, transport injected: (any PTPTransport)? = nil,
+    static func withCamera<T: Sendable>(_ o: Options, quiet: Bool = false, requireSlotEditing: Bool = true,
+                              transport injected: (any PTPTransport)? = nil,
                               _ body: @MainActor (FujiCamera) async throws -> T) async throws -> T {
         let say: @Sendable (String) -> Void
         if quiet {
@@ -230,7 +231,7 @@ enum CLI {
         let cam = FujiCamera(transport: transport, timing: injected == nil ? .camera : .immediate, log: { say("  \($0)") })
         let t0 = ContinuousClock.now
         do {
-            try await cam.connect(timeout: o.timeout)
+            try await cam.connect(timeout: o.timeout, requireSlotEditing: requireSlotEditing)
         } catch {
             await cam.disconnect()
             throw error
@@ -253,9 +254,11 @@ enum CLI {
 
     static func info(_ o: Options) async throws {
         let asJSON = o.flags.contains("--json")
-        try await withCamera(o, quiet: asJSON) { cam in
+        // Read-only probe: must report bodies without slot editing too (README: older bodies run `fuji info --json`).
+        try await withCamera(o, quiet: asJSON, requireSlotEditing: false) { cam in
             let info = await cam.deviceInfo
             let props = Set(info.properties)
+            let canEditSlots = await cam.canEditSlots
             let mode = try await cam.usbMode()
             let label = mode.flatMap { [5: "USB TETHER SHOOTING", 6: "USB RAW CONV./BACKUP RESTORE", 8: "webcam"][$0] }
             let block = Array(0xD18C...0xD1A5).map { UInt16($0) }
@@ -272,7 +275,7 @@ enum CLI {
                     model: info.model,
                     firmware: info.deviceVersion,
                     serialSuffix: info.serialNumber.isEmpty ? "?" : String(info.serialNumber.suffix(4)),
-                    slotEditing: props.contains(FujiProp.slot),
+                    slotEditing: canEditSlots,
                     usbWriteStatus: status,
                     usbModeCode: mode,
                     usbModeLabel: label,
@@ -287,7 +290,7 @@ enum CLI {
             }
 
             print("manufacturer \(info.manufacturer) · model \(info.model) · firmware \(info.deviceVersion) · serial \(info.serialNumber.isEmpty ? "?" : "…" + info.serialNumber.suffix(4))")
-            print("slot editing: \(props.contains(FujiProp.slot) ? "yes" : "no") · \(props.count) properties · \(info.operations.count) operations")
+            print("slot editing: \(canEditSlots ? "yes" : "no") · \(props.count) properties · \(info.operations.count) operations")
             switch CameraCompatibility.usbWriteStatus(model: info.model, firmware: info.deviceVersion) {
             case .verified: print("slot writes: verified on this firmware")
             case .readOnly: print("slot writes: \(CameraCompatibility.readOnlyNotice(firmware: info.deviceVersion)) (qualify-usb --help)")
@@ -466,7 +469,8 @@ enum CLI {
     }
 
     static func settingsGet(_ o: Options) async throws {
-        try await withCamera(o) { cam in
+        // The whole-camera backup (GetObject 0) doesn't use the slot block, so it works on bodies without it (X-T4).
+        try await withCamera(o, requireSlotEditing: false) { cam in
             let t = ContinuousClock.now
             let file = try await cam.getSettingsFile()
             let header = SettingsFileHeader(file)

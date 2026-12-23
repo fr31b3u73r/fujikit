@@ -15,7 +15,9 @@ FujiKit refuses to guess wire encodings on untested camera bodies or firmware. R
 | **X-H2, X-H2S, X-S20, X-T50, X-M5, X-T30 III, GFX100 II, GFX100S II, GFX100RF** | Any | Read-only | Qualify via `fuji qualify-usb` | Untested | Untested | Blocked |
 | **X100V** | `3.01` | Verified | **Verified** (2026-12-19, owner's camera) | Untested | Untested | Blocked |
 | **X100V** | Other firmware | Read-only | Qualify via `fuji qualify-usb` | Untested | Untested | Blocked |
-| **Older bodies (X-Trans IV and earlier)** | Any | Read-only (`fuji info`, `fuji settings-probe`) | Blocked | Untested | Untested | Blocked |
+| **X-T4** | `2.12` | Verified | **Verified** (2026-12-13, owner's camera; Smooth Skin skipped, no Reala Ace / Nostalgic Neg) | Untested | Untested | Blocked |
+| **X-T4** | Other firmware | Read-only | Qualify via `fuji qualify-usb` | Untested | Untested | Blocked |
+| **Other older bodies (X-Trans IV and earlier)** | Any | Read-only (`fuji info`, `fuji settings-probe`) | Blocked | Untested | Untested | Blocked |
 
 ### Verified USB Value Coverage (X100VI 1.10)
 
@@ -45,6 +47,18 @@ Not covered on the X-E5: any other firmware, and BLE settings backup/restore.
 
 Not covered: other firmware, live (C0) looks, Bluetooth, and Wi-Fi import.
 
+### Verified USB Value Coverage (X-T4 2.12)
+
+The first X-Processor 4 body. Its GetDeviceInfo leaves out the slot block (D18C–D1A5), but the camera answers for it,
+so FujiKit treats a readable slot cursor as slot editing. Reads, writes and restores use the X100VI slot encoding.
+`qualify-usb --full` with the restart check passed on the owner's camera (2026-12-13): the test look went into `C7`,
+read back, survived a power cycle, and all seven slots matched the backup byte for byte after restore. Coverage: 18
+film simulations (the body has no Reala Ace or Nostalgic Neg, so those are refused before anything is written), every
+white balance including Kelvin, grain and chrome values, 38 in all. The camera refuses image size, image quality,
+lens modulation optimiser and colour space (FujiKit never writes those), and Smooth Skin (D198), which the X-T4
+doesn't have, so the writer skips it on this body (`CameraCompatibility.unwritableSlotProps`). Live (C0) looks
+stay X100VI-only.
+
 ### Community reports (not verified by FujiKit)
 
 | Model | Firmware | Report | What it covers | What it doesn't |
@@ -55,7 +69,7 @@ Not covered: other firmware, live (C0) looks, Bluetooth, and Wi-Fi import.
 
 ## How to Qualify New Firmware or a New Body
 
-> `fuji qualify-usb` runs on the X100VI, the other X-Processor 5 bodies and the X100V in the table above. Passing it doesn't switch on other slot writes: it produces the record we review before adding a firmware to the verified list. On any other body it refuses before reading or writing anything; send a read-only `fuji info --json` report in an Add Camera issue instead.
+> `fuji qualify-usb` runs on the X100VI, the other X-Processor 5 bodies, the X100V and the X-T4 in the table above. Passing it doesn't switch on other slot writes: it produces the record we review before adding a firmware to the verified list. On any other body it refuses before reading or writing anything; send a read-only `fuji info --json` report in an Add Camera issue instead.
 >
 > A body with fewer than seven custom slots stops at the backup, before anything is written. Tell us in an Add Camera issue if yours does.
 

@@ -398,7 +398,7 @@ public enum USBQualification {
     /// Step 2: the look into C7, then an independent C7 snapshot against what the encoder sent.
     static func writeAndReadBack(_ cam: FujiCamera, look: Recipe, base: SlotSnapshot, slot: Int, log: @Sendable (String) -> Void) async throws
         -> (write: Check, readback: Check, snapshot: SlotSnapshot) {
-        let expected = SlotEncoder.writes(for: PresetValues(recipe: look), base: base.rawProps, model: await cam.model)
+        let expected = SlotEncoder.writes(for: look, base: base.rawProps, model: await cam.model)
         let report = try await cam.writeSlot(slot, recipe: look, base: base.rawProps) // FujiCamera logs its own line
         let write = report.rejected.isEmpty && report.written.count == report.attempted
             ? Check(.passed, "The test look \"\(look.slotName)\" went into C\(slot) over USB: the name and all \(report.attempted) properties were acknowledged, none refused or stepped down.")
