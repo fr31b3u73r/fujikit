@@ -1,13 +1,13 @@
 class Fuji < Formula
   desc "Safe, open-source Fujifilm X-series camera CLI and native MCP server"
   homepage "https://github.com/maam00/fujikit"
-  version "0.2.7"
+  version "0.2.8"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/maam00/fujikit/releases/download/v0.2.7/fuji-v0.2.7-macos-arm64.tar.gz"
-      sha256 "057dec926148a90daf4e92801449361ae544456ee85692cbcd208d2412904712"
+      url "https://github.com/maam00/fujikit/releases/download/v0.2.8/fuji-v0.2.8-macos-arm64.tar.gz"
+      sha256 "37385975397c3426b430392020f75fa5d2a42e2e4fa917d3cec939721e672cb5"
     end
   end
 
